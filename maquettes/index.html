@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Maquettes de l’application Carnet de recettes : logo, guide, recettes, scan et idées du jour.">
+<title>Carnet de recettes, maquettes</title>
+<meta name="claude:search" content="Maquettes mobiles d’une application de carnet de recettes : logo, guide de premier lancement, liste des recettes, fiche recette, scan d’une fiche manuscrite, relecture et idées du jour. Style papier crème et vert profond, typographie à empattements.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vollkorn:wght@600&family=Hanken+Grotesk:wght@400;500&family=Newsreader:opsz,wght@6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="maquettes.css">
+</head>
+<body>
+<svg aria-hidden="true" style="position:absolute;inline-size:0;block-size:0">
+  <symbol id="logo" viewBox="0 0 120 120">
+    <rect class="logo__tile" width="120" height="120" rx="27"/>
+    <g transform="rotate(-7 60 62)">
+      <rect class="logo__card" x="27" y="24" width="62" height="76" rx="5"/>
+      <path class="logo__line" d="M37 44c5-3 9 3 14 0s9 3 14 0 8 2 12 0"/>
+      <path class="logo__line" d="M37 56c5-3 9 3 14 0s9 3 14 0"/>
+      <path class="logo__line" d="M37 68c5-3 9 3 14 0s8 2 12 0"/>
+    </g>
+    <g transform="rotate(38 84 78)">
+      <rect class="logo__spoon" x="80" y="40" width="8" height="58" rx="4"/>
+      <ellipse class="logo__spoon-bowl" cx="84" cy="36" rx="11" ry="15"/>
+    </g>
+    <circle class="logo__fruit" cx="38" cy="88" r="12"/>
+    <path class="logo__leaf" d="M40 77c3-8 11-10 16-8-3 6-9 9-16 8z"/>
+  </symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7M8 11h5"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v10M7 12h10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6 12h12"/></symbol>
+  <symbol id="i-add" viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/></symbol>
+</svg>
+
+<main class="board">
+  <header class="board__head">
+    <h1>Carnet de recettes</h1>
+    <p>Maquettes pour téléphone, à valider avant d’écrire le code. Gros caractères, trois onglets, une seule action principale par écran.</p>
+    <p class="board__note">Les photos des idées du jour sont des exemples ; dans l’appli elles viennent de Wikilivres.</p>
+  </header>
+
+  <div class="screens">
+
+    <section class="shot">
+      <div class="screen">
+        <div class="icons">
+          <svg class="logo icons__big" role="img" aria-label="Logo du carnet de recettes"><use href="#logo"/></svg>
+          <p class="wordmark">Carnet de recettes</p>
+          <div class="icons__row">
+            <span class="app-icon"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Carnet</span>
+            <span class="app-icon app-icon--s"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Carnet</span>
+          </div>
+          <div class="icons__dark">
+            <span class="app-icon"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Carnet</span>
+            <span class="app-icon app-icon--s"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg>Carnet</span>
+          </div>
+        </div>
+      </div>
+      <div class="shot__label"><h2>1. Le logo</h2><p>Une fiche écrite, une cuillère en bois et une mirabelle lorraine sur un vert profond. Lisible en petit, sur fond clair comme sombre.</p></div>
+    </section>
+
+    <section class="shot">
+      <div class="screen">
+        <div class="screen__body tuto">
+          <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+          <div class="tuto__text">
+            <p class="tuto__step">Étape 1 sur 3</p>
+            <h3>Bienvenue dans votre carnet</h3>
+            <p>Toutes vos recettes au même endroit, même sans internet.</p>
+          </div>
+          <ul class="tuto__list">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg><span>Photographiez une fiche écrite à la main</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><span>Retrouvez-la en tapant un mot</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg><span>Découvrez 10 idées chaque matin</span></li>
+          </ul>
+          <div class="tuto__actions">
+            <button class="btn btn--primary btn--wide" type="button">Suivant</button>
+            <button class="link" type="button">Passer le guide</button>
+          </div>
+        </div>
+      </div>
+      <div class="shot__label"><h2>2. Le guide du premier lancement</h2><p>Trois étapes, puis l’appli surligne chaque bouton la première fois. Le guide se relance depuis les réglages.</p></div>
+    </section>
+
+    <section class="shot">
+      <div class="screen">
+        <div class="screen__body">
+          <h3 class="screen__title">Mes recettes</h3>
+          <label class="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input type="search" placeholder="Une recette, un ingrédient…" aria-label="Chercher une recette"></label>
+          <div class="chips" role="group" aria-label="Familles">
+            <button class="chip" type="button" aria-pressed="true">Tout</button>
+            <button class="chip" type="button" aria-pressed="false">Entrées</button>
+            <button class="chip" type="button" aria-pressed="false">Plats</button>
+            <button class="chip" type="button" aria-pressed="false">Desserts</button>
+            <button class="chip" type="button" aria-pressed="false">Favoris</button>
+          </div>
+          <ul class="list">
+            <li><a class="row" href="#fiche"><span class="thumb thumb--clay" data-initial="T" aria-hidden="true"></span><span><h3>Tarte aux mirabelles</h3><p>Dessert, fiche de Mamie</p></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></a></li>
+            <li><a class="row" href="#fiche"><span class="thumb" data-initial="Q" aria-hidden="true"></span><span><h3>Quiche lorraine</h3><p>Plat, 50 min</p></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></a></li>
+            <li><a class="row" href="#fiche"><span class="thumb thumb--paper" data-initial="M" aria-hidden="true"></span><span><h3>Madeleines</h3><p>Dessert, fiche de Mamie</p></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></a></li>
+            <li><a class="row" href="#fiche"><span class="thumb" data-initial="P" aria-hidden="true"></span><span><h3>Potée lorraine</h3><p>Plat, 3 h</p></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></a></li>
+            <li><a class="row" href="#fiche"><span class="thumb thumb--clay" data-initial="G" aria-hidden="true"></span><span><h3>Gratin dauphinois</h3><p>Plat, lien Marmiton</p></span><svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg></a></li>
+          </ul>
+        </div>
+        <nav class="tabs" aria-label="Navigation">
+          <a class="tab" href="#" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Mes recettes</a>
+          <a class="tab tab--add" href="#"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter</a>
+          <a class="tab" href="#"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg>Idées du jour</a>
+        </nav>
+      </div>
+      <div class="shot__label"><h2>3. Mes recettes</h2><p>La recherche fouille titres et ingrédients. Les familles sont des boutons, pas un menu caché. Ajouter propose : photographier, coller un lien, écrire.</p></div>
+    </section>
+
+    <section class="shot" id="fiche">
+      <div class="screen">
+        <div class="screen__body recipe">
+          <a class="back" href="#"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Mes recettes</a>
+          <div class="recipe__head">
+            <h3 class="screen__title">Tarte aux mirabelles</h3>
+            <p class="recipe__by">Fiche de Mamie, photographiée le 18 décembre</p>
+          </div>
+          <div class="seg" role="group" aria-label="Affichage">
+            <button type="button" aria-pressed="true">Recette</button>
+            <button type="button" aria-pressed="false">Fiche d’origine</button>
+          </div>
+          <dl class="facts">
+            <div><dt>Préparation</dt><dd>20 min</dd></div>
+            <div><dt>Cuisson</dt><dd>35 min</dd></div>
+            <div><dt>Famille</dt><dd>Dessert</dd></div>
+          </dl>
+          <div class="stepper">
+            <h3>Ingrédients</h3>
+            <div>
+              <button type="button" aria-label="Une personne de moins"><svg class="ico" aria-hidden="true"><use href="#i-minus"/></svg></button>
+              <output>6</output>
+              <button type="button" aria-label="Une personne de plus"><svg class="ico" aria-hidden="true"><use href="#i-add"/></svg></button>
+            </div>
+          </div>
+          <ul class="checks">
+            <li><label class="check"><input type="checkbox" checked><span><b>1</b> pâte brisée</span></label></li>
+            <li><label class="check"><input type="checkbox"><span><b>800 g</b> de mirabelles</span></label></li>
+            <li><label class="check"><input type="checkbox"><span><b>2</b> œufs</span></label></li>
+            <li><label class="check"><input type="checkbox"><span><b>20 cl</b> de crème</span></label></li>
+          </ul>
+          <h3>Étapes</h3>
+          <ol class="steps">
+            <li>Préchauffer le four à 200 °C.</li>
+            <li>Dénoyauter les mirabelles et les ranger serrées sur la pâte.</li>
+          </ol>
+        </div>
+        <div class="sticky-cook"><button class="btn btn--primary btn--wide" type="button"><svg class="ico" aria-hidden="true"><use href="#i-flame"/></svg>Je cuisine</button></div>
+      </div>
+      <div class="shot__label"><h2>4. La fiche recette</h2><p>Les quantités suivent le nombre de personnes. On coche ce qui est prêt. « Je cuisine » grossit le texte et garde l’écran allumé. La fiche d’origine reste à un geste.</p></div>
+    </section>
+
+    <section class="shot">
+      <div class="screen scan">
+        <div class="screen__body">
+          <a class="scan__close" href="#"><svg class="ico" aria-hidden="true"><use href="#i-close"/></svg>Fermer</a>
+          <h3>Photographiez la fiche</h3>
+          <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i><p>Cadrez la fiche entre les quatre coins</p></div>
+          <p class="scan__tip">À plat, près d’une fenêtre, sans flash.</p>
+          <div class="scan__bar">
+            <button class="link" type="button">Choisir une photo</button>
+            <button class="shutter" type="button" aria-label="Prendre la photo"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg></button>
+            <span></span>
+          </div>
+        </div>
+      </div>
+      <div class="shot__label"><h2>5. Scanner une fiche</h2><p>Plein écran, un seul gros bouton. On peut aussi reprendre une photo déjà dans le téléphone.</p></div>
+    </section>
+
+    <section class="shot">
+      <div class="screen">
+        <div class="screen__body">
+          <h3 class="screen__title">Vérifiez la recette</h3>
+          <p class="notice"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span>Les mots surlignés sont mal lus. Touchez-les pour corriger.</span></p>
+          <div class="original">
+            <div data-slot="fiche" data-alt="Photo de la fiche manuscrite">Photo de la fiche</div>
+            <p>La photo est gardée telle quelle, même si la lecture échoue.</p>
+          </div>
+          <label class="field"><span>Titre</span><input type="text" value="Tarte aux mirabelles"></label>
+          <div class="field"><span>Ingrédients</span><p class="unsure">1 pâte brisée<br><mark>8OO g</mark> de mirabelles<br>2 œufs, 20 cl de <mark>cième</mark></p><small>Une ligne par ingrédient</small></div>
+          <div class="chips" role="group" aria-label="Famille">
+            <button class="chip" type="button" aria-pressed="false">Entrée</button>
+            <button class="chip" type="button" aria-pressed="false">Plat</button>
+            <button class="chip" type="button" aria-pressed="true">Dessert</button>
+          </div>
+          <button class="btn btn--primary btn--wide" type="button">Enregistrer dans mon carnet</button>
+        </div>
+      </div>
+      <div class="shot__label"><h2>6. Relire après le scan</h2><p>La lecture se fait sur le téléphone, gratuitement. Si elle est mauvaise, on enregistre quand même : la photo suffit.</p></div>
+    </section>
+
+    <section class="shot">
+      <div class="screen">
+        <div class="screen__body">
+          <div class="recipe__head">
+            <h3 class="screen__title">Idées du jour</h3>
+            <p class="today__date">Vendredi 18 décembre, choisies pour vous</p>
+          </div>
+          <article class="idea">
+            <figure class="photo" data-slot="idee-1" data-alt="Gâteau aux pommes"><span class="slot-fallback" data-initial="G" aria-hidden="true"></span><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Apple_cake_with_vanilla_ice_cream_2.jpg/640px-Apple_cake_with_vanilla_ice_cream_2.jpg" width="640" height="427" alt="Part de gâteau aux pommes et boule de glace vanille"></figure>
+            <div class="idea__line"><div><h3>Gâteau aux pommes</h3><p>Dessert, 1 h</p></div><button class="idea__keep" type="button" aria-pressed="true" aria-label="Gardé dans mon carnet"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div>
+          </article>
+          <div class="ideas-small">
+            <article class="idea">
+              <figure class="photo" data-slot="idee-2" data-alt="Paella"><span class="slot-fallback" data-initial="P" aria-hidden="true"></span><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Cooking_a_paella.jpg/640px-Cooking_a_paella.jpg" width="640" height="427" alt="Paella aux moules et crevettes sur le feu"></figure>
+              <div class="idea__line"><div><h3>Paella</h3><p>Plat</p></div><button class="idea__keep" type="button" aria-pressed="false" aria-label="Garder dans mon carnet"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div>
+            </article>
+            <article class="idea">
+              <figure class="photo" data-slot="idee-3" data-alt="Brioches à la cardamome"><span class="slot-fallback" data-initial="B" aria-hidden="true"></span><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Cardamom_buns.jpg/640px-Cardamom_buns.jpg" width="640" height="427" alt="Brioches torsadées à la cardamome dans un bol"></figure>
+              <div class="idea__line"><div><h3>Brioches</h3><p>Dessert</p></div><button class="idea__keep" type="button" aria-pressed="false" aria-label="Garder dans mon carnet"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div>
+            </article>
+            <article class="idea">
+              <figure class="photo" data-slot="idee-4" data-alt="Pain au levain"><span class="slot-fallback" data-initial="P" aria-hidden="true"></span><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Sourdough_bread.jpg/640px-Sourdough_bread.jpg" width="640" height="480" alt="Pain au levain sur une planche"></figure>
+              <div class="idea__line"><div><h3>Pain au levain</h3><p>Boulangerie</p></div><button class="idea__keep" type="button" aria-pressed="false" aria-label="Garder dans mon carnet"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div>
+            </article>
+            <article class="idea">
+              <div class="thumb thumb--paper thumb--wide" data-initial="S" aria-hidden="true"></div>
+              <div class="idea__line"><div><h3>Soupe à l’oignon</h3><p>Entrée</p></div><button class="idea__keep" type="button" aria-pressed="false" aria-label="Garder dans mon carnet"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg></button></div>
+            </article>
+          </div>
+          <p class="tomorrow">Recettes de Wikilivres. Demain, dix autres idées.</p>
+        </div>
+        <nav class="tabs" aria-label="Navigation">
+          <a class="tab" href="#"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg>Mes recettes</a>
+          <a class="tab tab--add" href="#"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter</a>
+          <a class="tab" href="#" aria-current="page"><svg class="ico" aria-hidden="true"><use href="#i-sun"/></svg>Idées du jour</a>
+        </nav>
+      </div>
+      <div class="shot__label"><h2>7. Idées du jour</h2><p>Dix recettes tirées chaque matin, différentes pour chacun. Le cœur les range dans le carnet. Sans photo, une vignette à l’initiale.</p></div>
+    </section>
+
+  </div>
+
+  <p class="credits">Photographies : <a href="https://commons.wikimedia.org/wiki/File:Apple_cake_with_vanilla_ice_cream_2.jpg">W.carter</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:Cooking_a_paella.jpg">Jebulon</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:Cardamom_buns.jpg">W.carter</a> (CC0), <a href="https://commons.wikimedia.org/wiki/File:Sourdough_bread.jpg">Anasuyas</a> (CC BY-SA 4.0), Wikimedia Commons.</p>
+</main>
+<script>document.querySelectorAll("[data-slot] img").forEach(i=>{const k=()=>i.remove();i.addEventListener("error",k);if(i.complete&&!i.naturalWidth)k()})</script>
+</body>
+</html>
