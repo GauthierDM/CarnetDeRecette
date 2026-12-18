@@ -14,14 +14,14 @@ export function EditScreen({ id }: { id?: string }) {
     return { ...pending, draft: { ...emptyDraft(), ...pending?.draft } };
   }, [id]);
   if (loaded.state !== 'ready') return <main className="screen" aria-busy="true" />;
-  const { draft, photo, doubtful } = loaded.data as { draft: RecipeDraft; photo?: Blob; doubtful?: readonly string[] };
-  return <RecipeForm id={id} initial={draft} photo={photo} doubtful={doubtful ?? []} />;
+  const { draft, photo, doubtful, failed } = loaded.data as { draft: RecipeDraft; photo?: Blob; doubtful?: readonly string[]; failed?: boolean };
+  return <RecipeForm id={id} initial={draft} photo={photo} doubtful={doubtful ?? []} failed={failed === true} />;
 }
 
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const toText = (lines: readonly string[]) => lines.join('\n');
 
-function RecipeForm({ id, initial, photo, doubtful }: { id: string | undefined; initial: RecipeDraft; photo: Blob | undefined; doubtful: readonly string[] }) {
+function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | undefined; initial: RecipeDraft; photo: Blob | undefined; doubtful: readonly string[]; failed: boolean }) {
   const { book } = useServices();
   const [families] = useAsync(() => book.families(), []);
   const [title, setTitle] = useState(initial.title);
@@ -60,7 +60,9 @@ function RecipeForm({ id, initial, photo, doubtful }: { id: string | undefined; 
       {initial.origin === 'scan' && id === undefined && (
         <>
           <p className="notice"><Icon name="info" /><span>
-            {doubtful.length > 0 ? 'Relisez surtout ces mots, peut-être mal lus : ' : 'Relisez le texte : l’écriture à la main est parfois mal lue.'}
+            {failed
+              ? 'La fiche n’a pas pu être lue. Donnez-lui au moins un titre : la photo est gardée.'
+              : doubtful.length > 0 ? 'Relisez surtout ces mots, peut-être mal lus : ' : 'Relisez le texte : l’écriture à la main est parfois mal lue.'}
             {doubtful.slice(0, 12).map((w) => <mark key={w}>{w}</mark>)}
           </span></p>
           {photoUrl !== null && (

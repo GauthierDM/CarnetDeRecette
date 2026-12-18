@@ -28,6 +28,8 @@ jobs:
       - run: npm run build
         env:
           GITHUB_PAGES: 'true'
+          VITE_OCR_SPACE_KEY: ${{ vars.VITE_OCR_SPACE_KEY }}
+          VITE_GEMINI_KEY: ${{ vars.VITE_GEMINI_KEY }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

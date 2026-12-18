@@ -86,7 +86,7 @@ describe('idées du jour', () => {
   it('donne 10 idées stables dans la journée, gardées en cache', async () => {
     const { deps, book } = setup();
     const source = fakeSource();
-    const ideas = createDailyIdeas({ source, cache: dexieCache(db), prefs: { userSeed: () => 'maman', isDone: () => true, markDone: () => undefined, reset: () => undefined }, clock: deps.clock, book });
+    const ideas = createDailyIdeas({ source, cache: dexieCache(db), prefs: { userSeed: () => 'maman', isDone: () => true, markDone: () => undefined, reset: () => undefined, value: () => null, setValue: () => undefined }, clock: deps.clock, book });
     const first = await ideas.today();
     expect(first).toHaveLength(IDEAS_PER_DAY);
     expect(await ideas.today()).toEqual(first);
@@ -97,8 +97,19 @@ describe('idées du jour', () => {
   });
 });
 
-it('le scan garde au moins un brouillon si la lecture échoue', async () => {
-  const scan = createScanRecipe({ recognize: () => Promise.reject(new Error('hors ligne')) });
-  const { draft } = await scan.read(new Blob());
-  expect(draft.origin).toBe('scan');
+describe('scan', () => {
+  const ok = (text: string) => ({ recognize: async () => ({ text, doubtful: [] }) });
+  const ko = { recognize: () => Promise.reject(new Error('quota')) };
+
+  it('utilise le lecteur choisi, puis les autres s’il échoue', async () => {
+    const scan = createScanRecipe([{ id: 'ocrspace', recognizer: ko }, { id: 'gemini', recognizer: null }, { id: 'local', recognizer: ok('Crêpes\n250 g de farine') }]);
+    expect(scan.available()).toEqual(['ocrspace', 'local']);
+    const result = await scan.read(new Blob(), 'ocrspace');
+    expect(result.draft).toMatchObject({ title: 'Crêpes', ingredients: ['250 g de farine'], origin: 'scan' });
+  });
+
+  it('garde un brouillon vide si tout échoue', async () => {
+    const scan = createScanRecipe([{ id: 'local', recognizer: ko }]);
+    expect(await scan.read(new Blob(), 'local')).toMatchObject({ failed: true, draft: { origin: 'scan' } });
+  });
 });

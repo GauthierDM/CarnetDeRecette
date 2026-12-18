@@ -14,4 +14,6 @@ export const localPreferences = (storage: Storage = localStorage): Preferences =
   isDone: (flag) => storage.getItem(`${PREFIX}${flag}`) === '1',
   markDone: (flag) => storage.setItem(`${PREFIX}${flag}`, '1'),
   reset: (flag) => storage.removeItem(`${PREFIX}${flag}`),
+  value: (key) => storage.getItem(`${PREFIX}${key}`),
+  setValue: (key, value) => storage.setItem(`${PREFIX}${key}`, value),
 });

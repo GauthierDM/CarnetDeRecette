@@ -2,22 +2,39 @@ import { emptyDraft, type RecipeDraft } from '../../domain/Recipe';
 import { parseRecipeText } from '../../domain/recipeText';
 import type { TextRecognizer } from '../ports/TextRecognizer';
 
+export type ReaderId = 'ocrspace' | 'gemini' | 'local';
+
+export interface Reader {
+  readonly id: ReaderId;
+  readonly recognizer: TextRecognizer | null;
+}
+
 export interface ScanResult {
   readonly draft: RecipeDraft;
   readonly doubtful: readonly string[];
+  readonly failed: boolean;
 }
 
-export function createScanRecipe(recognizer: TextRecognizer) {
+export type ScanRecipe = ReturnType<typeof createScanRecipe>;
+
+/** Plusieurs lecteurs possibles ; le dernier (sur le téléphone) sert de secours. */
+export function createScanRecipe(readers: readonly Reader[]) {
+  const available = readers.filter((r) => r.recognizer !== null);
   return {
-    /** Lit la fiche. Si la lecture échoue, on garde au moins la photo. */
-    async read(photo: Blob, onProgress?: (ratio: number) => void): Promise<ScanResult> {
-      try {
-        const { text, doubtful } = await recognizer.recognize(photo, onProgress);
-        const parsed = parseRecipeText(text);
-        return { draft: { ...emptyDraft('scan'), ...parsed }, doubtful };
-      } catch {
-        return { draft: emptyDraft('scan'), doubtful: [] };
+    available: (): ReaderId[] => available.map((r) => r.id),
+
+    /** Lit la fiche avec le lecteur choisi, puis les suivants s'il échoue. Au pire, on garde la photo seule. */
+    async read(photo: Blob, preferred: ReaderId, onProgress?: (ratio: number) => void): Promise<ScanResult> {
+      const order = [...available.filter((r) => r.id === preferred), ...available.filter((r) => r.id !== preferred)];
+      for (const reader of order) {
+        try {
+          const { text, doubtful } = await (reader.recognizer as TextRecognizer).recognize(photo, onProgress);
+          return { draft: { ...emptyDraft('scan'), ...parseRecipeText(text) }, doubtful, failed: false };
+        } catch {
+          // lecteur suivant
+        }
       }
+      return { draft: emptyDraft('scan'), doubtful: [], failed: true };
     },
   };
 }

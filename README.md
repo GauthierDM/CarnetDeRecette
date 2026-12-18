@@ -9,7 +9,7 @@ Pensée pour être utilisée sans aide : gros caractères, trois onglets, un gui
 - **Mes recettes** : recherche dans les titres et les ingrédients (accents ignorés), familles, favoris.
 - **Fiche recette** : quantités recalculées selon le nombre de personnes, ingrédients à cocher, mode « Je cuisine » (texte agrandi, écran qui reste allumé), photo de la fiche d'origine.
 - **Ajouter** : photographier une fiche, l'écrire, ou coller un lien (Marmiton, 750g…).
-- **Scan** : la photo est toujours gardée. Tesseract tente de lire l'écriture sur le téléphone, gratuitement ; les mots douteux sont signalés pour être corrigés.
+- **Scan** : la photo est toujours gardée. Trois lecteurs au choix : OCR.space (conseillé), Gemini Flash-Lite (le plus précis) et Tesseract (sur le téléphone, sans internet). Si le lecteur choisi échoue, les autres prennent le relais.
 - **Idées du jour** : 10 recettes du [Livre de cuisine de Wikilivres](https://fr.wikibooks.org/wiki/Livre_de_cuisine) (environ 1 500 pages, en français, licence CC BY-SA). Le tirage dépend du jour et d'un identifiant propre à chaque appareil : chacun a sa liste, qui change le lendemain.
 - **Réglages** : familles, sauvegarde et import JSON (avec les photos), installation sur l'écran d'accueil, revoir le guide.
 - **Reprise de l'ancienne version** : les recettes restées dans le navigateur (clé `carnetRecettes`) ou un ancien export JSON sont repris automatiquement.
@@ -45,13 +45,30 @@ L'interface ne parle qu'aux cas d'usage ; changer de source d'idées ou de stock
 
 Tout est stocké sur l'appareil (IndexedDB), sans compte ni serveur : aucun projet Supabase n'est nécessaire. La sauvegarde JSON sert à changer de téléphone.
 
-Services externes, tous gratuits et sans clé :
+Services externes, tous gratuits :
 
 | Service | Usage | Limite |
 | --- | --- | --- |
 | API Wikilivres | idées du jour | aucune pour cet usage |
-| Tesseract.js (jsDelivr) | lecture des fiches | téléchargé au premier scan, puis en cache |
+| OCR.space | lecture des fiches (conseillé) | 25 000 photos par mois, 1 Mo par photo, clé gratuite |
+| Gemini Flash-Lite (AI Studio) | lecture des fiches (le plus précis) | offre gratuite, quelques centaines par jour ; Google peut réutiliser les photos |
+| Tesseract.js (jsDelivr) | lecture de secours, hors ligne | téléchargé au premier scan, puis en cache |
 | Microlink | import par lien | 50 liens par jour |
+
+## Clés des lecteurs
+
+Un lecteur sans clé n'est simplement pas proposé.
+
+| Variable | Où l'obtenir |
+| --- | --- |
+| `VITE_OCR_SPACE_KEY` | https://ocr.space/OCRAPI (e-mail, gratuit) |
+| `VITE_GEMINI_KEY` | https://aistudio.google.com/apikey (compte Google, gratuit) |
+| `VITE_GEMINI_MODEL` | facultatif, `gemini-flash-lite-latest` par défaut |
+
+- En local : copier `.env.example` en `.env.local` et remplir.
+- En ligne : GitHub › Settings › Secrets and variables › Actions › Variables, mêmes noms.
+
+Les clés finissent dans le code envoyé au navigateur. Sans facturation activée, le pire est un quota épuisé. Pour Gemini, restreindre la clé au site GitHub Pages (Google Cloud › Identifiants › Restrictions HTTP) et ne jamais activer la facturation sur ce projet.
 
 ## Styles
 

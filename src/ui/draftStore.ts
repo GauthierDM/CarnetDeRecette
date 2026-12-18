@@ -4,6 +4,7 @@ export interface PendingDraft {
   readonly draft: Partial<RecipeDraft>;
   readonly photo?: Blob;
   readonly doubtful?: readonly string[];
+  readonly failed?: boolean;
 }
 
 let pending: PendingDraft | null = null;
