@@ -1,0 +1,348 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #333;
+  background: #fafafa;
+}
+
+/* En-tête */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.actions-header {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+/* Disposition */
+main {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+aside {
+  flex: 0 0 220px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+#zone-principale {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Filtres */
+aside h2 {
+  font-size: 0.9rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+#recherche {
+  width: 100%;
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+aside ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+aside li {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.filtre {
+  flex: 1;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0.3rem 0.25rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.filtre:hover {
+  background: #eee;
+}
+
+.filtre.actif {
+  background: #dde7f5;
+  font-weight: bold;
+}
+
+.supprimer-mini {
+  background: none;
+  border: none;
+  color: #b00;
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 0 0.25rem;
+}
+
+aside form {
+  display: flex;
+  gap: 0.25rem;
+  margin-top: 0.4rem;
+}
+
+aside form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.3rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+/* Liste des recettes */
+#info-filtre {
+  font-style: italic;
+  color: #666;
+  margin: 0 0 0.5rem;
+}
+
+#liste-recettes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+}
+
+.carte-recette {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.carte-recette:hover {
+  border-color: #999;
+}
+
+.carte-recette img,
+.carte-recette .pas-image {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eee;
+  font-size: 2rem;
+}
+
+.carte-corps {
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+/* Badges */
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 10px;
+  background: #eee;
+}
+
+.badge.famille { background: #dde7f5; }
+.badge.categorie { background: #e5f2dd; }
+.badge.lien { background: #f5e8dd; }
+
+/* Import automatique */
+.zone-import-url {
+  margin-bottom: 1rem;
+  padding: 0.75rem;
+  background: #eef4fc;
+  border-radius: 6px;
+}
+
+.zone-import-url label {
+  font-weight: bold;
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.import-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.import-actions input {
+  flex: 1;
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.import-actions button {
+  background: #2f6fdd;
+  color: #fff;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.import-actions button:hover {
+  background: #2458b0;
+}
+
+#import-status {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+}
+
+/* Formulaire */
+#vue-formulaire {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem;
+  max-width: 600px;
+}
+
+.choix-type {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+#form-recette label {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+#form-recette input[type="text"],
+#form-recette input[type="url"],
+#form-recette input[type="number"],
+#form-recette select,
+#form-recette textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.2rem;
+  padding: 0.4rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+}
+
+#form-recette fieldset {
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  margin: 0 0 0.75rem;
+}
+
+#f-categories label {
+  display: inline-block;
+  margin: 0.15rem 0.5rem 0.15rem 0;
+}
+
+.actions-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* Détail */
+#vue-detail {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  padding: 1rem;
+  max-width: 700px;
+}
+
+.photo-detail {
+  max-width: 100%;
+  border-radius: 6px;
+}
+
+.infos-perso {
+  color: #666;
+}
+
+.actions-detail {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  border-top: 1px solid #eee;
+  padding-top: 0.75rem;
+}
+
+#btn-supprimer {
+  color: #b00;
+}
+
+/* Boutons */
+button {
+  font: inherit;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #f0f0f0;
+}
+
+#btn-ajouter {
+  background: #2f6fdd;
+  border-color: #2f6fdd;
+  color: #fff;
+}
+
+#btn-ajouter:hover {
+  background: #2860c2;
+}
+
+/* Écrans mobiles */
+@media (max-width: 700px) {
+  main {
+    flex-direction: column;
+  }
+  aside {
+    flex: none;
+    width: 100%;
+  }
+}
