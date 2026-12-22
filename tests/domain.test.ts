@@ -4,6 +4,7 @@ import { formatMinutes } from '../src/domain/Recipe';
 import { scaleIngredient } from '../src/domain/quantities';
 import { parseRecipeText } from '../src/domain/recipeText';
 import { filterRecipes } from '../src/domain/search';
+import { toShareText } from '../src/domain/shareText';
 import { makeRecipe } from './fixtures';
 
 describe('scaleIngredient', () => {
@@ -62,4 +63,9 @@ describe('parseRecipeText', () => {
 
 it('formatMinutes', () => {
   expect([formatMinutes(45), formatMinutes(60), formatMinutes(95), formatMinutes(null)]).toEqual(['45 min', '1 h', '1 h 35', '']);
+});
+
+it('toShareText', () => {
+  const text = toShareText(makeRecipe({ title: 'Crêpes', servings: 4, prepMinutes: 10, ingredients: ['250 g de farine'], steps: ['Mélanger', 'Cuire'] }));
+  expect(text).toBe('Crêpes\n\nPour 4 personnes\nPréparation : 10 min\n\nIngrédients\n- 250 g de farine\n\nÉtapes\n1. Mélanger\n2. Cuire');
 });

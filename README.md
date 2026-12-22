@@ -7,12 +7,13 @@ Pensée pour être utilisée sans aide : gros caractères, trois onglets, un gui
 ## Fonctions
 
 - **Mes recettes** : recherche dans les titres et les ingrédients (accents ignorés), familles, favoris.
-- **Fiche recette** : quantités recalculées selon le nombre de personnes, ingrédients à cocher, mode « Je cuisine » (texte agrandi, écran qui reste allumé), photo du plat et photo de la fiche d'origine.
+- **Fiche recette** : quantités recalculées selon le nombre de personnes, ingrédients à cocher, mode « Je cuisine » (texte agrandi, écran qui reste allumé), photo du plat, photos de la fiche d'origine, partage (WhatsApp, SMS, mail) et impression.
 - **Deux photos par recette** : celle de la fiche scannée, et celle du plat (à prendre ou à choisir), qui illustre la liste et le haut de la recette.
+- **Je l'ai faite** : la date et une remarque pour la prochaine fois, rappelée en haut de la recette.
 - **Ajouter** : photographier une fiche, l'écrire, ou coller un lien (Marmiton, 750g…).
-- **Scan** : la photo est toujours gardée. Trois lecteurs au choix : OCR.space (conseillé), Gemini Flash-Lite (le plus précis) et Tesseract (sur le téléphone, sans internet). Si le lecteur choisi échoue, les autres prennent le relais.
+- **Scan** : recto, verso ou plusieurs pages, lus ensemble ; les photos sont toujours gardées. Trois lecteurs au choix : OCR.space (conseillé), Gemini Flash-Lite (le plus précis) et Tesseract (sur le téléphone, sans internet). Si le lecteur choisi échoue, les autres prennent le relais.
 - **Idées du jour** : 10 recettes du [Livre de cuisine de Wikilivres](https://fr.wikibooks.org/wiki/Livre_de_cuisine) (environ 1 500 pages, en français, licence CC BY-SA). Le tirage dépend du jour et d'un identifiant propre à chaque appareil : chacun a sa liste, qui change le lendemain.
-- **Réglages** : familles, sauvegarde et import JSON (avec les photos), installation sur l'écran d'accueil, revoir le guide.
+- **Réglages** : familles, sauvegarde (avec les photos) à envoyer par mail ou sur Drive et reprise d'une copie, installation sur l'écran d'accueil, revoir le guide.
 - **Reprise de l'ancienne version** : les recettes restées dans le navigateur (clé `carnetRecettes`) ou un ancien export JSON sont repris automatiquement.
 
 ## Lancer
@@ -44,7 +45,7 @@ L'interface ne parle qu'aux cas d'usage ; changer de source d'idées ou de stock
 
 ## Données
 
-Tout est stocké sur l'appareil (IndexedDB), sans compte ni serveur : aucun projet Supabase n'est nécessaire. La sauvegarde JSON sert à changer de téléphone.
+Tout est stocké sur l'appareil (IndexedDB), sans compte ni serveur : aucun projet Supabase n'est nécessaire. La sauvegarde sert à changer de téléphone ou à se protéger d'une perte ; l'appli la propose une fois par mois si le carnet a changé. C'est du JSON dans un fichier `.txt`, car Chrome refuse de partager un `.json`.
 
 Services externes, tous gratuits :
 

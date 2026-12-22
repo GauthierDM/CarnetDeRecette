@@ -1,6 +1,7 @@
+import { toDay } from '../../domain/days';
 import { DomainError } from '../../domain/DomainError';
 import { defaultFamilies, type Family } from '../../domain/Family';
-import type { Recipe, RecipeDraft } from '../../domain/Recipe';
+import { photoIdsOf, type Cooking, type Recipe, type RecipeDraft } from '../../domain/Recipe';
 import { filterRecipes, type RecipeFilter } from '../../domain/search';
 import type { FamilyRepository } from '../ports/FamilyRepository';
 import type { PhotoStore } from '../ports/PhotoStore';
@@ -30,8 +31,8 @@ export function createRecipeBook({ recipes, families, photos, clock, newId }: Re
     return recipe;
   };
 
-  const store = async (photo: Blob | null | undefined): Promise<string | null> => {
-    if (photo == null) return null;
+  const storeAll = (list: readonly Blob[]) => Promise.all(list.map(store));
+  const store = async (photo: Blob): Promise<string> => {
     const id = newId();
     await photos.put(id, photo);
     return id;
@@ -43,11 +44,11 @@ export function createRecipeBook({ recipes, families, photos, clock, newId }: Re
     get: (id: string) => recipes.get(id),
     photo: (id: string) => photos.get(id),
 
-    async create(draft: RecipeDraft, pictures: { card?: Blob | undefined; cover?: Blob | undefined } = {}): Promise<Recipe> {
+    async create(draft: RecipeDraft, pictures: { cards?: readonly Blob[]; cover?: Blob | undefined } = {}): Promise<Recipe> {
       const cleaned = clean(draft);
-      const photoId = await store(pictures.card);
-      const coverPhotoId = await store(pictures.cover);
-      const recipe: Recipe = { favorite: false, ...cleaned, photoId, coverPhotoId, id: newId(), createdAt: now(), updatedAt: now() };
+      const cardPhotoIds = await storeAll(pictures.cards ?? []);
+      const coverPhotoId = pictures.cover === undefined ? null : await store(pictures.cover);
+      const recipe: Recipe = { favorite: false, ...cleaned, cardPhotoIds, coverPhotoId, id: newId(), createdAt: now(), updatedAt: now() };
       await recipes.save(recipe);
       return recipe;
     },
@@ -61,14 +62,38 @@ export function createRecipeBook({ recipes, families, photos, clock, newId }: Re
     /** Pose, remplace ou retire (null) la photo du plat. */
     async setCover(id: string, cover: Blob | null): Promise<void> {
       const recipe = await require(id);
-      const coverPhotoId = await store(cover);
+      const coverPhotoId = cover === null ? null : await store(cover);
       await recipes.save({ ...recipe, coverPhotoId, updatedAt: now() });
       if (recipe.coverPhotoId !== null) await photos.delete(recipe.coverPhotoId);
     },
 
+    /** Ajoute une page (le verso, souvent) à la fiche d'origine. */
+    async addCard(id: string, card: Blob): Promise<void> {
+      const recipe = await require(id);
+      await recipes.save({ ...recipe, cardPhotoIds: [...recipe.cardPhotoIds, await store(card)], updatedAt: now() });
+    },
+
+    async removeCard(id: string, photoId: string): Promise<void> {
+      const recipe = await require(id);
+      await recipes.save({ ...recipe, cardPhotoIds: recipe.cardPhotoIds.filter((p) => p !== photoId), updatedAt: now() });
+      await photos.delete(photoId);
+    },
+
+    async addCooking(id: string, note: string): Promise<void> {
+      const recipe = await require(id);
+      const cooking: Cooking = { day: toDay(clock.now()), note: note.trim() };
+      await recipes.save({ ...recipe, cookings: [cooking, ...recipe.cookings], updatedAt: now() });
+    },
+
+    async removeCooking(id: string, cooking: Cooking): Promise<void> {
+      const recipe = await require(id);
+      const index = recipe.cookings.findIndex((c) => c.day === cooking.day && c.note === cooking.note);
+      await recipes.save({ ...recipe, cookings: recipe.cookings.filter((_, i) => i !== index), updatedAt: now() });
+    },
+
     async remove(id: string): Promise<void> {
       const recipe = await require(id);
-      for (const photoId of [recipe.photoId, recipe.coverPhotoId]) if (photoId !== null) await photos.delete(photoId);
+      await Promise.all(photoIdsOf(recipe).map((p) => photos.delete(p)));
       await recipes.delete(id);
     },
 

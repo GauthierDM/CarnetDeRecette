@@ -2,7 +2,9 @@ import 'fake-indexeddb/auto';
 import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Idea, IdeaSource } from '../src/application/ports/IdeaSource';
+import type { Preferences } from '../src/application/ports/Preferences';
 import { createBackup } from '../src/application/useCases/backup';
+import { createBackupReminder } from '../src/application/useCases/backupReminder';
 import { createDailyIdeas, IDEAS_PER_DAY } from '../src/application/useCases/dailyIdeas';
 import { createRecipeBook } from '../src/application/useCases/recipeBook';
 import { createScanRecipe } from '../src/application/useCases/scanRecipe';
@@ -10,6 +12,7 @@ import { CarnetDatabase, dexieCache, dexieFamilies, dexiePhotos, dexieRecipes } 
 import { emptyDraft } from '../src/domain/Recipe';
 import { makeRecipe } from './fixtures';
 
+const prefs: Preferences = { userSeed: () => 'maman', isDone: () => true, markDone: () => undefined, reset: () => undefined, value: () => null, setValue: () => undefined };
 let db: CarnetDatabase;
 let seq = 0;
 const setup = () => {
@@ -17,6 +20,10 @@ const setup = () => {
   const deps = { recipes: dexieRecipes(db), families: dexieFamilies(db), photos: dexiePhotos(db), clock: { now: () => new Date('2026-12-18T09:00:00') }, newId: () => `id${++seq}` };
   return { deps, book: createRecipeBook(deps), backup: createBackup(deps) };
 };
+
+const { cardPhotoIds: _c, coverPhotoId: _p, cookings: _k, ...common } = makeRecipe({ id: 'r', title: 'Flan' });
+const oldRecipe = { ...common, photoId: 'p' };
+const upgraded = { ...common, cardPhotoIds: ['p'], coverPhotoId: null, cookings: [] };
 
 describe('carnet', () => {
   let ctx: ReturnType<typeof setup>;
@@ -26,9 +33,9 @@ describe('carnet', () => {
     const families = await ctx.book.families();
     expect(families.map((f) => f.name)).toEqual(['Entrées', 'Plats', 'Desserts', 'Boissons']);
     const photo = new Blob(['jpeg'], { type: 'image/jpeg' });
-    const r = await ctx.book.create({ ...emptyDraft('scan'), title: '  Madeleines ', familyId: families[2]?.id ?? null }, { card: photo });
+    const r = await ctx.book.create({ ...emptyDraft('scan'), title: '  Madeleines ', familyId: families[2]?.id ?? null }, { cards: [photo] });
     expect(r.title).toBe('Madeleines');
-    expect(r.photoId).not.toBeNull();
+    expect(r.cardPhotoIds).toHaveLength(1);
     await ctx.book.remove(r.id);
     expect(await ctx.book.count()).toBe(0);
     expect(await db.photos.count()).toBe(0);
@@ -36,11 +43,11 @@ describe('carnet', () => {
 
   it('garde la photo du plat à côté de celle de la fiche', async () => {
     const blob = (text: string) => new Blob([text], { type: 'image/jpeg' });
-    const { id } = await ctx.book.create({ ...emptyDraft('scan'), title: 'Tarte' }, { card: blob('fiche'), cover: blob('plat') });
+    const { id } = await ctx.book.create({ ...emptyDraft('scan'), title: 'Tarte' }, { cards: [blob('fiche')], cover: blob('plat') });
     const before = await ctx.book.get(id);
     await ctx.book.setCover(id, blob('plat 2'));
     const after = await ctx.book.get(id);
-    expect(after?.photoId).toBe(before?.photoId);
+    expect(after?.cardPhotoIds).toEqual(before?.cardPhotoIds);
     expect(after?.coverPhotoId).not.toBe(before?.coverPhotoId);
     expect(await db.photos.count()).toBe(2);
     await ctx.book.setCover(id, null);
@@ -51,14 +58,32 @@ describe('carnet', () => {
     expect(await db.photos.count()).toBe(0);
   });
 
-  it('ajoute le champ photo du plat aux carnets existants', async () => {
+  it.each([1, 2])('met à niveau un carnet de la version %i', async (version) => {
     const name = `ancien-${++seq}`;
     const old = new Dexie(name);
-    old.version(1).stores({ recipes: 'id, familyId, title', families: 'id', photos: '', cache: '' });
-    const { coverPhotoId: _, ...recipe } = makeRecipe({ id: 'r', title: 'Flan', photoId: 'p' });
-    await old.table('recipes').put(recipe);
+    old.version(version).stores({ recipes: 'id, familyId, title', families: 'id', photos: '', cache: '' });
+    await old.table('recipes').put(oldRecipe);
     old.close();
-    expect(await dexieRecipes(new CarnetDatabase(name)).get('r')).toMatchObject({ title: 'Flan', photoId: 'p', coverPhotoId: null });
+    expect(await dexieRecipes(new CarnetDatabase(name)).get('r')).toEqual(upgraded);
+  });
+
+  it('ajoute puis retire le verso d’une fiche', async () => {
+    const { id } = await ctx.book.create({ ...emptyDraft('scan'), title: 'Tarte' }, { cards: [new Blob(['recto'])] });
+    await ctx.book.addCard(id, new Blob(['verso']));
+    const [recto = '', verso = ''] = (await ctx.book.get(id))?.cardPhotoIds ?? [];
+    expect(await db.photos.count()).toBe(2);
+    await ctx.book.removeCard(id, verso);
+    expect((await ctx.book.get(id))?.cardPhotoIds).toEqual([recto]);
+    expect(await db.photos.count()).toBe(1);
+  });
+
+  it('note les fois où la recette a été faite, la dernière en premier', async () => {
+    const { id } = await ctx.book.create({ ...emptyDraft(), title: 'Tarte' });
+    await ctx.book.addCooking(id, '');
+    await ctx.book.addCooking(id, ' moins de sucre ');
+    expect((await ctx.book.get(id))?.cookings).toEqual([{ day: '2026-12-18', note: 'moins de sucre' }, { day: '2026-12-18', note: '' }]);
+    await ctx.book.removeCooking(id, { day: '2026-12-18', note: 'moins de sucre' });
+    expect((await ctx.book.get(id))?.cookings).toHaveLength(1);
   });
 
   it('refuse une recette sans titre', async () => {
@@ -101,9 +126,31 @@ describe('carnet', () => {
   });
 
   it('reprend une sauvegarde d’avant la photo du plat', async () => {
-    const { coverPhotoId: _, ...recipe } = makeRecipe({ id: 'r', title: 'Flan' });
-    await ctx.backup.importJson(JSON.stringify({ app: 'carnet-de-recettes', version: 2, families: [], recipes: [recipe], photos: {} }));
-    expect((await ctx.book.get('r'))?.coverPhotoId).toBeNull();
+    await ctx.backup.importJson(JSON.stringify({ app: 'carnet-de-recettes', version: 2, families: [], recipes: [oldRecipe], photos: { p: 'data:image/jpeg;base64,YQ==' } }));
+    expect(await ctx.book.get('r')).toEqual(upgraded);
+    expect(await db.photos.count()).toBe(1);
+  });
+});
+
+describe('rappel de sauvegarde', () => {
+  it('revient chaque mois, si le carnet a changé', async () => {
+    const { deps } = setup();
+    let today = new Date('2026-12-18T09:00:00');
+    const values = new Map<string, string>();
+    const reminder = createBackupReminder({ recipes: deps.recipes, prefs: { ...prefs, value: (k) => values.get(k) ?? null, setValue: (k, v) => void values.set(k, v) }, clock: { now: () => today } });
+    const on = (day: string) => { today = new Date(`${day}T09:00:00`); return reminder.isDue(); };
+    expect(await on('2026-12-18')).toBe(false);
+    await deps.recipes.save(makeRecipe({ id: 'r', createdAt: '2026-12-18T08:00:00Z', updatedAt: '2026-12-18T08:00:00Z' }));
+    expect(await on('2026-12-20')).toBe(false);
+    expect(await on('2026-12-26')).toBe(true);
+    reminder.snooze();
+    expect(await on('2026-12-28')).toBe(false);
+    expect(await on('2027-01-03')).toBe(true);
+    reminder.markSaved();
+    expect(await on('2027-03-01')).toBe(false);
+    await deps.recipes.save(makeRecipe({ id: 'r', updatedAt: '2027-01-10T08:00:00Z' }));
+    expect(await on('2027-01-20')).toBe(false);
+    expect(await on('2027-02-03')).toBe(true);
   });
 });
 
@@ -121,7 +168,7 @@ describe('idées du jour', () => {
   it('donne 10 idées stables dans la journée, gardées en cache', async () => {
     const { deps, book } = setup();
     const source = fakeSource();
-    const ideas = createDailyIdeas({ source, cache: dexieCache(db), prefs: { userSeed: () => 'maman', isDone: () => true, markDone: () => undefined, reset: () => undefined, value: () => null, setValue: () => undefined }, clock: deps.clock, book });
+    const ideas = createDailyIdeas({ source, cache: dexieCache(db), prefs, clock: deps.clock, book });
     const first = await ideas.today();
     expect(first).toHaveLength(IDEAS_PER_DAY);
     expect(await ideas.today()).toEqual(first);
@@ -139,12 +186,12 @@ describe('scan', () => {
   it('utilise le lecteur choisi, puis les autres s’il échoue', async () => {
     const scan = createScanRecipe([{ id: 'ocrspace', recognizer: ko }, { id: 'gemini', recognizer: null }, { id: 'local', recognizer: ok('Crêpes\n250 g de farine') }]);
     expect(scan.available()).toEqual(['ocrspace', 'local']);
-    const result = await scan.read(new Blob(), 'ocrspace');
+    const result = await scan.read([new Blob()], 'ocrspace');
     expect(result.draft).toMatchObject({ title: 'Crêpes', ingredients: ['250 g de farine'], origin: 'scan' });
   });
 
   it('garde un brouillon vide si tout échoue', async () => {
     const scan = createScanRecipe([{ id: 'local', recognizer: ko }]);
-    expect(await scan.read(new Blob(), 'local')).toMatchObject({ failed: true, draft: { origin: 'scan' } });
+    expect(await scan.read([new Blob()], 'local')).toMatchObject({ failed: true, draft: { origin: 'scan' } });
   });
 });

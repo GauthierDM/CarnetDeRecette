@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatMinutes, totalMinutes } from '../../domain/Recipe';
+import { BackupReminder } from '../components/BackupReminder';
 import { Hint } from '../components/Hint';
 import { Icon } from '../components/Icon';
 import { Thumb } from '../components/Thumb';
@@ -40,6 +41,7 @@ export function RecipesScreen() {
           ))}
         <button type="button" className="chip" aria-pressed={chip === FAVORITES} onClick={() => setChip(FAVORITES)}>Favoris</button>
       </div>
+      <BackupReminder />
       <Hint id="ajouter">Pour ajouter une recette, touchez le <strong>+</strong> en bas de l’écran.</Hint>
       {list.state === 'loading' && <ul className="list" aria-busy="true">{[0, 1, 2].map((i) => <li key={i} className="row row--skeleton" />)}</ul>}
       {list.state === 'error' && <p className="notice notice--error">Impossible de lire le carnet : {list.error.message}</p>}

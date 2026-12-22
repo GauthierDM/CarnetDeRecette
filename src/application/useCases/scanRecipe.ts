@@ -23,12 +23,12 @@ export function createScanRecipe(readers: readonly Reader[]) {
   return {
     available: (): ReaderId[] => available.map((r) => r.id),
 
-    /** Lit la fiche avec le lecteur choisi, puis les suivants s'il échoue. Au pire, on garde la photo seule. */
-    async read(photo: Blob, preferred: ReaderId, onProgress?: (ratio: number) => void): Promise<ScanResult> {
+    /** Lit la fiche avec le lecteur choisi, puis les suivants s'il échoue. Au pire, on garde les photos seules. */
+    async read(pages: readonly Blob[], preferred: ReaderId, onProgress?: (ratio: number) => void): Promise<ScanResult> {
       const order = [...available.filter((r) => r.id === preferred), ...available.filter((r) => r.id !== preferred)];
       for (const reader of order) {
         try {
-          const { text, doubtful } = await (reader.recognizer as TextRecognizer).recognize(photo, onProgress);
+          const { text, doubtful } = await (reader.recognizer as TextRecognizer).recognize(pages, onProgress);
           return { draft: { ...emptyDraft('scan'), ...parseRecipeText(text) }, doubtful, failed: false };
         } catch {
           // lecteur suivant

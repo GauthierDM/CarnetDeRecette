@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie';
 import type { Family } from '../domain/Family';
-import type { Recipe } from '../domain/Recipe';
+import { upgradeRecipe, type Recipe, type StoredRecipe } from '../domain/Recipe';
 import type { FamilyRepository } from '../application/ports/FamilyRepository';
 import type { KeyValueCache } from '../application/ports/KeyValueCache';
 import type { PhotoStore } from '../application/ports/PhotoStore';
@@ -15,7 +15,9 @@ export class CarnetDatabase extends Dexie {
   public constructor(name = 'carnet-de-recettes') {
     super(name);
     this.version(1).stores({ recipes: 'id, familyId, title', families: 'id', photos: '', cache: '' });
-    this.version(2).upgrade((tx) => tx.table<Recipe>('recipes').toCollection().modify({ coverPhotoId: null }));
+    this.version(3).upgrade((tx) =>
+      tx.table<StoredRecipe>('recipes').toCollection().modify((recipe, ref) => void (ref.value = upgradeRecipe(recipe))),
+    );
   }
 }
 

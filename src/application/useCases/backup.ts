@@ -1,5 +1,5 @@
 import { defaultFamilies, type Family } from '../../domain/Family';
-import type { Recipe } from '../../domain/Recipe';
+import { photoIdsOf, upgradeRecipe, type Recipe, type StoredRecipe } from '../../domain/Recipe';
 import { splitLines } from '../../domain/text';
 import type { FamilyRepository } from '../ports/FamilyRepository';
 import type { PhotoStore } from '../ports/PhotoStore';
@@ -10,7 +10,7 @@ interface BackupV2 {
   readonly app: 'carnet-de-recettes';
   readonly version: 2;
   readonly families: Family[];
-  readonly recipes: Recipe[];
+  readonly recipes: StoredRecipe[];
   readonly photos: Record<string, string>;
 }
 
@@ -26,7 +26,6 @@ interface LegacyData {
 }
 
 const toNumber = (v: unknown): number | null => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
-const photoIds = (r: Recipe) => [r.photoId, r.coverPhotoId].filter((id) => id !== null);
 const blobToDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -78,8 +77,9 @@ export function createBackup(deps: {
         notes: [r.notes ?? '', categories === '' ? '' : `Catégories : ${categories}`].filter(Boolean).join('\n'),
         sourceUrl: r.url || null,
         imageUrl: r.image || null,
-        photoId: null,
+        cardPhotoIds: [],
         coverPhotoId: null,
+        cookings: [],
         origin: r.type === 'lien' ? 'link' : 'manual',
         favorite: false,
         createdAt: now,
@@ -95,7 +95,7 @@ export function createBackup(deps: {
     async exportJson(): Promise<string> {
       const list = await recipes.all();
       const pictures: Record<string, string> = {};
-      for (const id of list.flatMap(photoIds)) {
+      for (const id of list.flatMap(photoIdsOf)) {
         const blob = await photos.get(id);
         if (blob !== undefined) pictures[id] = await blobToDataUrl(blob);
       }
@@ -108,12 +108,9 @@ export function createBackup(deps: {
       const data = JSON.parse(json) as Partial<BackupV2> & LegacyData;
       if (data.app !== 'carnet-de-recettes') return importLegacy(data);
       const known = new Set((await recipes.all()).map((r) => r.id));
-      const fresh = (data.recipes ?? [])
-        .filter((r) => !known.has(r.id))
-        // Les sauvegardes d'avant la photo du plat n'ont pas ce champ.
-        .map((r): Recipe => ({ ...r, coverPhotoId: r.coverPhotoId ?? null }));
+      const fresh = (data.recipes ?? []).filter((r) => !known.has(r.id)).map(upgradeRecipe);
       await families.saveMany(data.families ?? []);
-      for (const id of fresh.flatMap(photoIds)) {
+      for (const id of fresh.flatMap(photoIdsOf)) {
         const url = data.photos?.[id];
         if (url !== undefined) await photos.put(id, await (await fetch(url)).blob());
       }

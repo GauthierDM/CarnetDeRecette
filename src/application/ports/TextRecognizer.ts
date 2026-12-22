@@ -5,5 +5,6 @@ export interface RecognizedText {
 }
 
 export interface TextRecognizer {
-  recognize(image: Blob, onProgress?: (ratio: number) => void): Promise<RecognizedText>;
+  /** Lit toutes les pages d'une fiche, dans l'ordre. */
+  recognize(pages: readonly Blob[], onProgress?: (ratio: number) => void): Promise<RecognizedText>;
 }

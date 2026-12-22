@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 
 export type Async<T> = { state: 'loading' } | { state: 'error'; error: Error } | { state: 'ready'; data: T };
 
@@ -37,8 +37,18 @@ export const go = (path: string) => {
 
 /** Une URL d'affichage pour un Blob, libérée quand le composant disparaît. */
 export function useObjectUrl(blob: Blob | undefined | null): string | null {
-  const url = useMemo(() => (blob == null ? null : URL.createObjectURL(blob)), [blob]);
-  useEffect(() => () => void (url !== null && URL.revokeObjectURL(url)), [url]);
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (blob == null) return;
+    const created = URL.createObjectURL(blob);
+    // L'URL doit naître dans l'effet : StrictMode le rejoue et révoquerait celle d'un useMemo.
+    // oxlint-disable-next-line react-hooks-js/set-state-in-effect
+    setUrl(created);
+    return () => {
+      URL.revokeObjectURL(created);
+      setUrl(null);
+    };
+  }, [blob]);
   return url;
 }
 

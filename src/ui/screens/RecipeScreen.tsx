@@ -1,9 +1,13 @@
 import { useState } from 'react';
 import type { Recipe } from '../../domain/Recipe';
+import { formatDay } from '../../domain/days';
 import { formatMinutes } from '../../domain/Recipe';
 import { scaleIngredient } from '../../domain/quantities';
+import { CardPages } from '../components/CardPages';
+import { CookingLog } from '../components/CookingLog';
 import { CoverPicker } from '../components/CoverPicker';
 import { Icon } from '../components/Icon';
+import { ShareButtons } from '../components/ShareButtons';
 import { Stepper } from '../components/Stepper';
 import { go, useAsync, useWakeLock } from '../hooks';
 import { useServices } from '../services';
@@ -36,7 +40,8 @@ function RecipeView({ recipe, onChange }: { recipe: Recipe; onChange: () => void
   const [showOriginal, setShowOriginal] = useState(false);
   const [cooking, setCooking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const photoUrl = usePhotoUrl(recipe.photoId);
+  const [writing, setWriting] = useState(false);
+  const lastNote = recipe.cookings.find((c) => c.note !== '');
   const coverUrl = usePhotoUrl(recipe.coverPhotoId) ?? recipe.imageUrl;
   useWakeLock(cooking);
   const factor = recipe.servings !== null && recipe.servings > 0 ? servings / recipe.servings : 1;
@@ -58,20 +63,19 @@ function RecipeView({ recipe, onChange }: { recipe: Recipe; onChange: () => void
         <h1>{recipe.title}</h1>
         <p className="byline">{ORIGIN[recipe.origin]}</p>
       </header>
-      {photoUrl !== null && (
+      {recipe.cardPhotoIds.length > 0 && (
         <div className="seg" role="group" aria-label="Affichage">
           <button type="button" aria-pressed={!showOriginal} onClick={() => setShowOriginal(false)}>Recette</button>
           <button type="button" aria-pressed={showOriginal} onClick={() => setShowOriginal(true)}>Fiche d’origine</button>
         </div>
       )}
-      {showOriginal && photoUrl !== null ? (
-        <a href={photoUrl} target="_blank" rel="noreferrer" className="original-photo">
-          <img src={photoUrl} alt={`Fiche d’origine : ${recipe.title}`} />
-        </a>
+      {showOriginal && recipe.cardPhotoIds.length > 0 ? (
+        <CardPages recipe={recipe} onChange={onChange} />
       ) : (
         <>
           {coverUrl !== null && <img key={coverUrl} className="recipe__image" src={coverUrl} alt="" onError={(e) => e.currentTarget.remove()} />}
           {recipe.coverPhotoId === null && !cooking && <CoverPicker url={null} onChange={(cover) => book.setCover(recipe.id, cover).then(onChange)} />}
+          {lastNote !== undefined && <p className="notice"><Icon name="pen" /><span>{lastNote.note} <small>({formatDay(lastNote.day)})</small></span></p>}
           {facts.length > 0 && (
             <dl className="facts">
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
@@ -106,9 +110,11 @@ function RecipeView({ recipe, onChange }: { recipe: Recipe; onChange: () => void
           {recipe.sourceUrl !== null && (
             <p><a className="link" href={recipe.sourceUrl} target="_blank" rel="noreferrer">Voir la recette d’origine</a></p>
           )}
+          {!cooking && <CookingLog recipe={recipe} writing={writing} onWriting={setWriting} onChange={onChange} />}
         </>
       )}
       <div className="recipe__actions">
+        <ShareButtons recipe={{ ...recipe, servings: recipe.servings === null ? null : servings, ingredients: recipe.ingredients.map((line) => scaleIngredient(line, factor)) }} />
         <a className="btn" href={`#/recette/${recipe.id}/modifier`}><Icon name="pen" />Modifier</a>
         {confirmDelete ? (
           <div className="confirm" role="alert">
@@ -121,7 +127,7 @@ function RecipeView({ recipe, onChange }: { recipe: Recipe; onChange: () => void
         )}
       </div>
       <div className="cook-bar">
-        <button type="button" className="btn btn--primary btn--wide" aria-pressed={cooking} onClick={() => setCooking(!cooking)}>
+        <button type="button" className="btn btn--primary btn--wide" aria-pressed={cooking} onClick={() => { setCooking(!cooking); setWriting(cooking); setShowOriginal(false); }}>
           <Icon name="flame" />{cooking ? 'J’ai fini' : 'Je cuisine'}
         </button>
       </div>

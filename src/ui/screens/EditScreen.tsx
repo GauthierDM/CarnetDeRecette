@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { emptyDraft, type RecipeDraft } from '../../domain/Recipe';
 import { splitLines } from '../../domain/text';
+import { BlobImage } from '../components/BlobImage';
 import { CoverPicker } from '../components/CoverPicker';
 import { Icon } from '../components/Icon';
 import { draftStore } from '../draftStore';
@@ -16,14 +17,14 @@ export function EditScreen({ id }: { id?: string }) {
     return { ...pending, draft: { ...emptyDraft(), ...pending?.draft } };
   }, [id]);
   if (loaded.state !== 'ready') return <main className="screen" aria-busy="true" />;
-  const { draft, photo, doubtful, failed } = loaded.data as { draft: RecipeDraft; photo?: Blob; doubtful?: readonly string[]; failed?: boolean };
-  return <RecipeForm id={id} initial={draft} photo={photo} doubtful={doubtful ?? []} failed={failed === true} />;
+  const { draft, cards, doubtful, failed } = loaded.data as { draft: RecipeDraft; cards?: readonly Blob[]; doubtful?: readonly string[]; failed?: boolean };
+  return <RecipeForm id={id} initial={draft} cards={cards ?? []} doubtful={doubtful ?? []} failed={failed === true} />;
 }
 
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const toText = (lines: readonly string[]) => lines.join('\n');
 
-function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | undefined; initial: RecipeDraft; photo: Blob | undefined; doubtful: readonly string[]; failed: boolean }) {
+function RecipeForm({ id, initial, cards, doubtful, failed }: { id: string | undefined; initial: RecipeDraft; cards: readonly Blob[]; doubtful: readonly string[]; failed: boolean }) {
   const { book } = useServices();
   const [families] = useAsync(() => book.families(), []);
   const [title, setTitle] = useState(initial.title);
@@ -36,7 +37,6 @@ function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | und
   const [notes, setNotes] = useState(initial.notes);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const photoUrl = useObjectUrl(photo);
   // undefined : photo du plat inchangée ; null : retirée.
   const [cover, setCover] = useState<Blob | null | undefined>(undefined);
   const savedCoverUrl = usePhotoUrl(initial.coverPhotoId);
@@ -51,7 +51,7 @@ function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | und
     };
     setSaving(true);
     try {
-      const saved = id === undefined ? await book.create(draft, { card: photo, cover: cover ?? undefined }) : await book.update(id, draft);
+      const saved = id === undefined ? await book.create(draft, { cards, cover: cover ?? undefined }) : await book.update(id, draft);
       if (id !== undefined && cover !== undefined) await book.setCover(id, cover);
       go(`/recette/${saved.id}`);
     } catch (err) {
@@ -72,9 +72,9 @@ function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | und
               : doubtful.length > 0 ? 'Relisez surtout ces mots, peut-être mal lus : ' : 'Relisez le texte : l’écriture à la main est parfois mal lue.'}
             {doubtful.slice(0, 12).map((w) => <mark key={w}>{w}</mark>)}
           </span></p>
-          {photoUrl !== null && (
+          {cards.length > 0 && (
             <div className="original">
-              <img src={photoUrl} alt="Photo de la fiche" />
+              <div className="original__pages">{cards.map((card, i) => <BlobImage key={i} blob={card} alt={`Photo de la fiche, page ${i + 1}`} />)}</div>
               <p className="byline">La photo est gardée telle quelle, même si la lecture échoue.</p>
             </div>
           )}

@@ -1,4 +1,5 @@
 import { createBackup } from '../application/useCases/backup';
+import { createBackupReminder } from '../application/useCases/backupReminder';
 import { createDailyIdeas } from '../application/useCases/dailyIdeas';
 import { createRecipeBook } from '../application/useCases/recipeBook';
 import { createScanRecipe } from '../application/useCases/scanRecipe';
@@ -23,6 +24,7 @@ export function createApp() {
     book,
     prefs,
     backup: createBackup(repos),
+    backupReminder: createBackupReminder({ recipes: repos.recipes, prefs, clock }),
     ideas: createDailyIdeas({ source: wikibooksIdeaSource, cache: dexieCache(db), prefs, clock, book }),
     scan: createScanRecipe([
       { id: 'ocrspace', recognizer: env.VITE_OCR_SPACE_KEY ? ocrSpaceRecognizer(env.VITE_OCR_SPACE_KEY) : null },

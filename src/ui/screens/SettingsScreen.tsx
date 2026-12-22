@@ -1,11 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { formatDay, toDay } from '../../domain/days';
+import { BackupButton } from '../components/BackupButton';
 import { Icon } from '../components/Icon';
 import { useAsync } from '../hooks';
 import { InstallCard } from '../install/InstallCard';
 import { useServices } from '../services';
+import { useBackupFile } from '../useBackupFile';
 
 export function SettingsScreen({ onReplayTutorial }: { onReplayTutorial: () => void }) {
-  const { book, backup } = useServices();
+  const { book, backup, backupReminder } = useServices();
+  const { status, save } = useBackupFile();
+  const lastSaved = backupReminder.lastSaved();
   const [families, reload] = useAsync(() => book.families(), []);
   const [name, setName] = useState('');
   const [message, setMessage] = useState<string | null>(null);
@@ -16,15 +21,6 @@ export function SettingsScreen({ onReplayTutorial }: { onReplayTutorial: () => v
     await book.addFamily(name);
     setName('');
     reload();
-  };
-
-  const exportFile = async () => {
-    const blob = new Blob([await backup.exportJson()], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `carnet-de-recettes-${new Date().toISOString().slice(0, 10)}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
   };
 
   const importFile = async (f: File | undefined) => {
@@ -61,12 +57,13 @@ export function SettingsScreen({ onReplayTutorial }: { onReplayTutorial: () => v
       </section>
       <section className="panel">
         <h2>Sauvegarde</h2>
-        <p>Gardez une copie du carnet (avec les photos) ou reprenez une sauvegarde, même de l’ancienne version.</p>
+        <p>Envoyez-vous une copie du carnet, avec les photos, par mail ou sur Drive. Sur un nouveau téléphone, reprenez-la ici.</p>
+        <p className="muted">{lastSaved === null ? 'Pas encore de copie.' : `Dernière copie : ${formatDay(toDay(lastSaved))}.`}</p>
         <div className="button-row">
-          <button type="button" className="btn" onClick={() => void exportFile()}>Exporter</button>
-          <button type="button" className="btn" onClick={() => file.current?.click()}>Importer</button>
+          <BackupButton status={status} onSave={save} />
+          <button type="button" className="btn" onClick={() => file.current?.click()}>Reprendre une copie</button>
         </div>
-        <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
+        <input ref={file} type="file" accept="application/json,text/plain,.json,.txt" hidden onChange={(e) => void importFile(e.target.files?.[0])} />
         {message !== null && <p className="notice" role="status">{message}</p>}
       </section>
       <InstallCard />

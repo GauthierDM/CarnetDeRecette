@@ -13,6 +13,8 @@ import './ui/styles.css';
 
 registerSW({ immediate: true });
 captureInstallPrompt();
+// Demande au navigateur de ne pas effacer le carnet quand le téléphone manque de place.
+void navigator.storage?.persist?.();
 
 const services = createApp();
 const root = document.getElementById('root');

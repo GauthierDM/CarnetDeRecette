@@ -7,6 +7,7 @@ Réponds en texte brut, sans mise en forme, dans cet ordre :
 - une ligne « Ingrédients », puis un ingrédient par ligne ;
 - une ligne « Préparation », puis une étape par ligne ;
 - si tu as hésité sur des mots, une dernière ligne « Douteux : mot1, mot2 ».
+Plusieurs photos sont les pages d'une même fiche (recto, verso) : fais-en une seule recette, sans répéter le titre.
 N'invente rien : un mot illisible s'écrit [?].`;
 
 const toBase64 = async (blob: Blob) => {
@@ -23,14 +24,16 @@ interface GeminiResponse {
 
 /** Gemini Flash-Lite, offre gratuite d'AI Studio : la meilleure lecture du manuscrit. */
 export const geminiRecognizer = (apiKey: string, model: string): TextRecognizer => ({
-  async recognize(image, onProgress) {
+  async recognize(pages, onProgress) {
     onProgress?.(0.1);
-    const photo = await shrinkPhoto(image, 1600, 0.8);
+    const images = await Promise.all(
+      pages.map(async (page) => ({ inline_data: { mime_type: 'image/jpeg', data: await toBase64(await shrinkPhoto(page, 1600, 0.8)) } })),
+    );
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': apiKey },
       body: JSON.stringify({
-        contents: [{ parts: [{ inline_data: { mime_type: 'image/jpeg', data: await toBase64(photo) } }, { text: PROMPT }] }],
+        contents: [{ parts: [...images, { text: PROMPT }] }],
         generationConfig: { temperature: 0 },
       }),
     });

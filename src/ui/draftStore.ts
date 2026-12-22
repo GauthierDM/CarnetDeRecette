@@ -2,7 +2,7 @@ import type { RecipeDraft } from '../domain/Recipe';
 
 export interface PendingDraft {
   readonly draft: Partial<RecipeDraft>;
-  readonly photo?: Blob;
+  readonly cards?: readonly Blob[];
   readonly doubtful?: readonly string[];
   readonly failed?: boolean;
 }

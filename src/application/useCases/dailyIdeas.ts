@@ -1,4 +1,5 @@
 import { emptyDraft, type Recipe } from '../../domain/Recipe';
+import { toDay } from '../../domain/days';
 import { dailyShuffle } from '../../domain/dailyPick';
 import type { Idea, IdeaSource } from '../ports/IdeaSource';
 import type { KeyValueCache } from '../ports/KeyValueCache';
@@ -13,8 +14,6 @@ interface CachedCatalogue {
   readonly fetchedOn: string;
   readonly keys: string[];
 }
-
-const localDay = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export type DailyIdeas = ReturnType<typeof createDailyIdeas>;
 
@@ -38,7 +37,7 @@ export function createDailyIdeas(deps: { source: IdeaSource; cache: KeyValueCach
   return {
     /** Les idées du jour, identiques toute la journée, gardées pour rester lisibles hors ligne. */
     async today(): Promise<Idea[]> {
-      const day = localDay(clock.now());
+      const day = toDay(clock.now());
       const cached = await cache.get<Idea[]>(`ideas:${day}`);
       if (cached !== undefined) return cached;
       const shuffled = dailyShuffle(await catalogue(), prefs.userSeed(), day);
