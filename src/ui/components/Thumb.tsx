@@ -1,15 +1,11 @@
 import type { Recipe } from '../../domain/Recipe';
-import { useAsync, useObjectUrl } from '../hooks';
-import { useServices } from '../services';
+import { usePhotoUrl } from '../usePhotoUrl';
 
 const TINTS = ['', 'thumb--clay', 'thumb--paper'];
 
-/** Vignette : photo de la fiche, image du site, ou l'initiale sur une teinte. */
-export function Thumb({ recipe, className = '' }: { recipe: Pick<Recipe, 'title' | 'photoId' | 'imageUrl'>; className?: string }) {
-  const { book } = useServices();
-  const [photo] = useAsync(async () => (recipe.photoId === null ? undefined : book.photo(recipe.photoId)), [recipe.photoId]);
-  const photoUrl = useObjectUrl(photo.state === 'ready' ? photo.data : null);
-  const src = photoUrl ?? recipe.imageUrl;
+/** Vignette : photo du plat, sinon de la fiche, sinon image du site, sinon l'initiale sur une teinte. */
+export function Thumb({ recipe, className = '' }: { recipe: Pick<Recipe, 'title' | 'photoId' | 'coverPhotoId' | 'imageUrl'>; className?: string }) {
+  const src = usePhotoUrl(recipe.coverPhotoId ?? recipe.photoId) ?? recipe.imageUrl;
   const tint = TINTS[recipe.title.length % TINTS.length] ?? '';
   return (
     <span className={`thumb ${tint} ${className}`} data-initial={recipe.title.charAt(0).toUpperCase()} aria-hidden="true">

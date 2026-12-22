@@ -14,6 +14,8 @@ export interface Recipe {
   readonly imageUrl: string | null;
   /** Photo de la fiche d'origine (scan), gardée telle quelle. */
   readonly photoId: string | null;
+  /** Photo du plat, prise par l'utilisatrice : c'est elle qui illustre la recette. */
+  readonly coverPhotoId: string | null;
   readonly origin: RecipeOrigin;
   readonly favorite: boolean;
   readonly createdAt: string;
@@ -34,6 +36,7 @@ export const emptyDraft = (origin: RecipeOrigin = 'manual'): RecipeDraft => ({
   sourceUrl: null,
   imageUrl: null,
   photoId: null,
+  coverPhotoId: null,
   origin,
 });
 

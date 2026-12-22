@@ -2,10 +2,12 @@ import { useState } from 'react';
 import type { Recipe } from '../../domain/Recipe';
 import { formatMinutes } from '../../domain/Recipe';
 import { scaleIngredient } from '../../domain/quantities';
+import { CoverPicker } from '../components/CoverPicker';
 import { Icon } from '../components/Icon';
 import { Stepper } from '../components/Stepper';
-import { go, useAsync, useObjectUrl, useWakeLock } from '../hooks';
+import { go, useAsync, useWakeLock } from '../hooks';
 import { useServices } from '../services';
+import { usePhotoUrl } from '../usePhotoUrl';
 
 const ORIGIN: Record<Recipe['origin'], string> = {
   manual: 'Écrite à la main dans l’appli',
@@ -34,8 +36,8 @@ function RecipeView({ recipe, onChange }: { recipe: Recipe; onChange: () => void
   const [showOriginal, setShowOriginal] = useState(false);
   const [cooking, setCooking] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [photo] = useAsync(async () => (recipe.photoId === null ? undefined : book.photo(recipe.photoId)), [recipe.photoId]);
-  const photoUrl = useObjectUrl(photo.state === 'ready' ? photo.data : null);
+  const photoUrl = usePhotoUrl(recipe.photoId);
+  const coverUrl = usePhotoUrl(recipe.coverPhotoId) ?? recipe.imageUrl;
   useWakeLock(cooking);
   const factor = recipe.servings !== null && recipe.servings > 0 ? servings / recipe.servings : 1;
   const facts = [
@@ -68,7 +70,8 @@ function RecipeView({ recipe, onChange }: { recipe: Recipe; onChange: () => void
         </a>
       ) : (
         <>
-          {recipe.imageUrl !== null && <img className="recipe__image" src={recipe.imageUrl} alt="" onError={(e) => e.currentTarget.remove()} />}
+          {coverUrl !== null && <img key={coverUrl} className="recipe__image" src={coverUrl} alt="" onError={(e) => e.currentTarget.remove()} />}
+          {recipe.coverPhotoId === null && !cooking && <CoverPicker url={null} onChange={(cover) => book.setCover(recipe.id, cover).then(onChange)} />}
           {facts.length > 0 && (
             <dl className="facts">
               {facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}

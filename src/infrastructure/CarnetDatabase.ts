@@ -15,6 +15,7 @@ export class CarnetDatabase extends Dexie {
   public constructor(name = 'carnet-de-recettes') {
     super(name);
     this.version(1).stores({ recipes: 'id, familyId, title', families: 'id', photos: '', cache: '' });
+    this.version(2).upgrade((tx) => tx.table<Recipe>('recipes').toCollection().modify({ coverPhotoId: null }));
   }
 }
 

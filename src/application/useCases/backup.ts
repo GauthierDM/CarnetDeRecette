@@ -26,6 +26,7 @@ interface LegacyData {
 }
 
 const toNumber = (v: unknown): number | null => (v === undefined || v === null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
+const photoIds = (r: Recipe) => [r.photoId, r.coverPhotoId].filter((id) => id !== null);
 const blobToDataUrl = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -78,6 +79,7 @@ export function createBackup(deps: {
         sourceUrl: r.url || null,
         imageUrl: r.image || null,
         photoId: null,
+        coverPhotoId: null,
         origin: r.type === 'lien' ? 'link' : 'manual',
         favorite: false,
         createdAt: now,
@@ -93,9 +95,9 @@ export function createBackup(deps: {
     async exportJson(): Promise<string> {
       const list = await recipes.all();
       const pictures: Record<string, string> = {};
-      for (const r of list) {
-        const blob = r.photoId === null ? undefined : await photos.get(r.photoId);
-        if (blob !== undefined && r.photoId !== null) pictures[r.photoId] = await blobToDataUrl(blob);
+      for (const id of list.flatMap(photoIds)) {
+        const blob = await photos.get(id);
+        if (blob !== undefined) pictures[id] = await blobToDataUrl(blob);
       }
       const backup: BackupV2 = { app: 'carnet-de-recettes', version: 2, families: await families.all(), recipes: list, photos: pictures };
       return JSON.stringify(backup);
@@ -106,9 +108,15 @@ export function createBackup(deps: {
       const data = JSON.parse(json) as Partial<BackupV2> & LegacyData;
       if (data.app !== 'carnet-de-recettes') return importLegacy(data);
       const known = new Set((await recipes.all()).map((r) => r.id));
-      const fresh = (data.recipes ?? []).filter((r) => !known.has(r.id));
+      const fresh = (data.recipes ?? [])
+        .filter((r) => !known.has(r.id))
+        // Les sauvegardes d'avant la photo du plat n'ont pas ce champ.
+        .map((r): Recipe => ({ ...r, coverPhotoId: r.coverPhotoId ?? null }));
       await families.saveMany(data.families ?? []);
-      for (const [id, url] of Object.entries(data.photos ?? {})) await photos.put(id, await (await fetch(url)).blob());
+      for (const id of fresh.flatMap(photoIds)) {
+        const url = data.photos?.[id];
+        if (url !== undefined) await photos.put(id, await (await fetch(url)).blob());
+      }
       await recipes.saveMany(fresh);
       return fresh.length;
     },

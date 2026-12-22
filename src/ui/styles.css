@@ -154,6 +154,12 @@ a { color: inherit; }
 .original { display: grid; grid-template-columns: 6rem minmax(0, 1fr); gap: var(--space-sm); align-items: center; }
 .original img { inline-size: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-card); outline: var(--rule-hair) solid var(--color-rule-2); }
 
+.cover { display: grid; gap: var(--space-xs); margin: 0; padding: 0; border: 0; min-width: 0; }
+.cover legend { padding: 0; margin-bottom: var(--space-xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
+.cover__actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-xs); }
+.cover__actions .btn { padding-inline: var(--space-sm); font-size: var(--text-sm); }
+.cover .link { justify-self: start; }
+
 /* Ajouter */
 .choice { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-sm); align-items: center; padding: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); color: var(--color-ink); text-decoration: none; transition: background-color var(--dur-short) var(--ease-out); }
 a.choice:hover { background: var(--color-paper-3); }

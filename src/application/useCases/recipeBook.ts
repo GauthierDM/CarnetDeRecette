@@ -30,16 +30,24 @@ export function createRecipeBook({ recipes, families, photos, clock, newId }: Re
     return recipe;
   };
 
+  const store = async (photo: Blob | null | undefined): Promise<string | null> => {
+    if (photo == null) return null;
+    const id = newId();
+    await photos.put(id, photo);
+    return id;
+  };
+
   return {
     search: async (filter: RecipeFilter) => filterRecipes(await recipes.all(), filter),
     count: async () => (await recipes.all()).length,
     get: (id: string) => recipes.get(id),
     photo: (id: string) => photos.get(id),
 
-    async create(draft: RecipeDraft, photo?: Blob): Promise<Recipe> {
-      const photoId = photo === undefined ? draft.photoId : newId();
-      if (photo !== undefined && photoId !== null) await photos.put(photoId, photo);
-      const recipe: Recipe = { favorite: false, ...clean(draft), photoId, id: newId(), createdAt: now(), updatedAt: now() };
+    async create(draft: RecipeDraft, pictures: { card?: Blob | undefined; cover?: Blob | undefined } = {}): Promise<Recipe> {
+      const cleaned = clean(draft);
+      const photoId = await store(pictures.card);
+      const coverPhotoId = await store(pictures.cover);
+      const recipe: Recipe = { favorite: false, ...cleaned, photoId, coverPhotoId, id: newId(), createdAt: now(), updatedAt: now() };
       await recipes.save(recipe);
       return recipe;
     },
@@ -50,9 +58,17 @@ export function createRecipeBook({ recipes, families, photos, clock, newId }: Re
       return recipe;
     },
 
+    /** Pose, remplace ou retire (null) la photo du plat. */
+    async setCover(id: string, cover: Blob | null): Promise<void> {
+      const recipe = await require(id);
+      const coverPhotoId = await store(cover);
+      await recipes.save({ ...recipe, coverPhotoId, updatedAt: now() });
+      if (recipe.coverPhotoId !== null) await photos.delete(recipe.coverPhotoId);
+    },
+
     async remove(id: string): Promise<void> {
       const recipe = await require(id);
-      if (recipe.photoId !== null) await photos.delete(recipe.photoId);
+      for (const photoId of [recipe.photoId, recipe.coverPhotoId]) if (photoId !== null) await photos.delete(photoId);
       await recipes.delete(id);
     },
 

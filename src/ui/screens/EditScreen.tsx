@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { emptyDraft, type RecipeDraft } from '../../domain/Recipe';
 import { splitLines } from '../../domain/text';
+import { CoverPicker } from '../components/CoverPicker';
 import { Icon } from '../components/Icon';
 import { draftStore } from '../draftStore';
 import { go, useAsync, useObjectUrl } from '../hooks';
 import { useServices } from '../services';
+import { usePhotoUrl } from '../usePhotoUrl';
 
 export function EditScreen({ id }: { id?: string }) {
   const { book } = useServices();
@@ -35,6 +37,10 @@ function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | und
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const photoUrl = useObjectUrl(photo);
+  // undefined : photo du plat inchangée ; null : retirée.
+  const [cover, setCover] = useState<Blob | null | undefined>(undefined);
+  const savedCoverUrl = usePhotoUrl(initial.coverPhotoId);
+  const newCoverUrl = useObjectUrl(cover);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -45,7 +51,8 @@ function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | und
     };
     setSaving(true);
     try {
-      const saved = id === undefined ? await book.create(draft, photo) : await book.update(id, draft);
+      const saved = id === undefined ? await book.create(draft, { card: photo, cover: cover ?? undefined }) : await book.update(id, draft);
+      if (id !== undefined && cover !== undefined) await book.setCover(id, cover);
       go(`/recette/${saved.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -75,6 +82,7 @@ function RecipeForm({ id, initial, photo, doubtful, failed }: { id: string | und
       )}
       <form className="form" onSubmit={(e) => void submit(e)}>
         <label className="field"><span>Titre</span><input value={title} onChange={(e) => setTitle(e.target.value)} required /></label>
+        <CoverPicker url={cover === undefined ? savedCoverUrl : newCoverUrl} onChange={setCover} />
         <fieldset className="field">
           <legend>Famille</legend>
           <div className="chips chips--wrap">

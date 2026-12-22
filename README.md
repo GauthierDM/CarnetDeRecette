@@ -7,7 +7,8 @@ Pensée pour être utilisée sans aide : gros caractères, trois onglets, un gui
 ## Fonctions
 
 - **Mes recettes** : recherche dans les titres et les ingrédients (accents ignorés), familles, favoris.
-- **Fiche recette** : quantités recalculées selon le nombre de personnes, ingrédients à cocher, mode « Je cuisine » (texte agrandi, écran qui reste allumé), photo de la fiche d'origine.
+- **Fiche recette** : quantités recalculées selon le nombre de personnes, ingrédients à cocher, mode « Je cuisine » (texte agrandi, écran qui reste allumé), photo du plat et photo de la fiche d'origine.
+- **Deux photos par recette** : celle de la fiche scannée, et celle du plat (à prendre ou à choisir), qui illustre la liste et le haut de la recette.
 - **Ajouter** : photographier une fiche, l'écrire, ou coller un lien (Marmiton, 750g…).
 - **Scan** : la photo est toujours gardée. Trois lecteurs au choix : OCR.space (conseillé), Gemini Flash-Lite (le plus précis) et Tesseract (sur le téléphone, sans internet). Si le lecteur choisi échoue, les autres prennent le relais.
 - **Idées du jour** : 10 recettes du [Livre de cuisine de Wikilivres](https://fr.wikibooks.org/wiki/Livre_de_cuisine) (environ 1 500 pages, en français, licence CC BY-SA). Le tirage dépend du jour et d'un identifiant propre à chaque appareil : chacun a sa liste, qui change le lendemain.
